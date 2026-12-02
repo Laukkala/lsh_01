@@ -248,6 +248,7 @@
             <exclude>src/main/resources/*</exclude>
             <exclude>src/test/resources/certificates/*</exclude>
             <exclude>src/test/resources/properties/*</exclude>
+            <exclude>src/test/resources/tls/*</exclude>
             <!-- readme -->
             <exclude>README.adoc</exclude>
           </excludes>

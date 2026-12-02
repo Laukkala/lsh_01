@@ -29,9 +29,11 @@ import com.teragrep.lsh_01.metrics.Report;
 import com.teragrep.lsh_01.metrics.Slf4jReport;
 import com.teragrep.lsh_01.conversion.*;
 import com.teragrep.lsh_01.pool.*;
+import io.netty.handler.ssl.SslContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.net.ssl.SSLException;
 import java.io.IOException;
 import java.util.Map;
 
@@ -56,6 +58,7 @@ public class Main {
         InternalEndpointUrlConfig internalEndpointUrlConfig = new InternalEndpointUrlConfig();
         LookupConfig lookupConfig = new LookupConfig();
         MetricsConfig metricsConfig = new MetricsConfig();
+        TLSConfig tlsConfig = new TLSConfig();
         try {
             nettyConfig.validate();
             relpConfig.validate();
@@ -88,10 +91,29 @@ public class Main {
                 new ConversionFactory(propsMap, pool, securityConfig, basicAuthentication, lookupConfig).conversion(),
                 metricRegistry
         );
-
+        final SslContext sslContext;
+        if (tlsConfig.enabled) {
+            try {
+                sslContext = tlsConfig.sslContext();
+            }
+            catch (SSLException e) {
+                throw new RuntimeException(e);
+            }
+        }
+        else {
+            sslContext = null; // TODO: refactor null out
+        }
+        final int sslHandshakeTimeoutMs = tlsConfig.sslHandshakeTimeout;
         try (
                 HttpServer server = new MetricHttpServer(
-                        new NettyHttpServer(nettyConfig, conversion, null, 200, internalEndpointUrlConfig),
+                        new NettyHttpServer(
+                                nettyConfig,
+                                conversion,
+                                sslContext,
+                                sslHandshakeTimeoutMs,
+                                200,
+                                internalEndpointUrlConfig
+                        ),
                         report
                 )
         ) {

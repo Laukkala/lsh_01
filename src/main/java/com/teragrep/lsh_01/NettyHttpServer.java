@@ -30,7 +30,7 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import com.teragrep.lsh_01.util.CustomRejectedExecutionHandler;
-import com.teragrep.lsh_01.util.SslHandlerProvider;
+import io.netty.handler.ssl.SslContext;
 
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -56,7 +56,8 @@ public class NettyHttpServer implements HttpServer {
     public NettyHttpServer(
             NettyConfig nettyConfig,
             IMessageHandler messageHandler,
-            SslHandlerProvider sslHandlerProvider,
+            SslContext sslContext,
+            int handshakeTimeoutMs,
             int responseCode,
             InternalEndpointUrlConfig internalEndpointUrlConfig
     ) {
@@ -81,12 +82,11 @@ public class NettyHttpServer implements HttpServer {
                 executorGroup,
                 nettyConfig.maxContentLength,
                 responseStatus,
-                internalEndpointUrlConfig
-        );
+                internalEndpointUrlConfig,
+                sslContext,
+                handshakeTimeoutMs
 
-        if (sslHandlerProvider != null) {
-            httpInitializer.enableSSL(sslHandlerProvider);
-        }
+        );
 
         serverBootstrap = new ServerBootstrap()
                 .group(processorGroup)

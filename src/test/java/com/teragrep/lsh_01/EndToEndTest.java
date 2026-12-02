@@ -43,6 +43,7 @@ public class EndToEndTest {
 
     @BeforeAll
     void setUp() throws InterruptedException {
+        System.setProperty("tls.enabled", "false");
         System.setProperty("payload.splitType", "none");
         System.setProperty("security.authRequired", "false");
         System.setProperty("relp.port", "1601");

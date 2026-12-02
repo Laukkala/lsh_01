@@ -29,6 +29,12 @@ Property,Default Value,Notes
 `relp.reconnectInterval`,`10000`,How long to wait before reconnecting in milliseconds
 `relp.rebindRequestAmount`,`1000000`, How many requests from a RELP connection until rebinding it
 `relp.rebindEnabled`,`false`, Sets whether rebinding RELP connections is enabled
+`tls.enabled`,`true`,`Whether to use TLS for incoming HTTP requests to LSH_01`
+`tls.truststorePath`,`/etc/truststore.jks`,`Path to truststore for use with TLS for incoming connections.`
+`tls.serverKeystorePath`,`/etc/keystore-server.jks`,`Path to keystore for use with TLS for incoming connections.`
+`tls.serverKeystorePassword`,`changeit`,`TLS keystore password for incoming connections`
+`tls.handshakeTimeout`,`5000`,`Timeout in milliseconds before which TLS handshake should be finished for incoming connections.`
+`tls.protocol`,`TLSv1.3`,`TLS protocol to use for incoming connections.`
 `healthcheck.enabled`,`true`,Sets if an internal healthcheck endpoint is enabled.
 `healthcheck.url`,`/healthcheck`,An internal healthcheck endpoint that will always reply 200 ok regardless of security settings. Accessing this url won't generate any events.
 `security.authRequired`,`true`,Sets whether Basic HTTP Authorization headers are required. Username for lookups will be empty string `''` if set to false.
@@ -51,7 +57,6 @@ The index is the username and value is what it should map the values to. The val
 == Limitations
 
 * Developed on and requires Java 11
-* Doesn't support SSL
 
 == How to use
 
