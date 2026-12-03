@@ -23,9 +23,8 @@ import io.netty.handler.ssl.SslContext;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-
-
 class TLSConfigTest {
+
     /**
      * Should create proper object from file with valid values
      */
@@ -41,14 +40,15 @@ class TLSConfigTest {
         final String expectedProtocol = "TLSv1.3";
 
         final TLSConfig config = Assertions.assertDoesNotThrow(() -> new TLSConfig());
-        Assertions.assertEquals(expectedEnabled,config.enabled);
-        Assertions.assertEquals(expectedSslHandshakeTimeout,config.sslHandshakeTimeout);
-        Assertions.assertEquals(expectedTrustStorePath,config.truststorePath);
-        Assertions.assertEquals(expectedTrustStorePassword,config.truststorePassword);
-        Assertions.assertEquals(expectedKeyStorePath,config.keystorePath);
-        Assertions.assertEquals(expectedKeyStorePassword,config.keystorePassword);
-        Assertions.assertEquals(expectedProtocol,config.protocol);
+        Assertions.assertEquals(expectedEnabled, config.enabled);
+        Assertions.assertEquals(expectedSslHandshakeTimeout, config.sslHandshakeTimeout);
+        Assertions.assertEquals(expectedTrustStorePath, config.truststorePath);
+        Assertions.assertEquals(expectedTrustStorePassword, config.truststorePassword);
+        Assertions.assertEquals(expectedKeyStorePath, config.keystorePath);
+        Assertions.assertEquals(expectedKeyStorePassword, config.keystorePassword);
+        Assertions.assertEquals(expectedProtocol, config.protocol);
     }
+
     /**
      * Should throw an exception when creating configuration from file with unparseable values
      */
@@ -65,7 +65,7 @@ class TLSConfigTest {
     void testSslContext() {
         System.setProperty("properties.file", "src/test/resources/properties/TLSTest.properties");
         TLSConfig tlsConfig = new TLSConfig();
-        SslContext context = Assertions.assertDoesNotThrow(()->tlsConfig.sslContext());
+        SslContext context = Assertions.assertDoesNotThrow(() -> tlsConfig.sslContext());
         Assertions.assertTrue(context.isServer());
     }
 }

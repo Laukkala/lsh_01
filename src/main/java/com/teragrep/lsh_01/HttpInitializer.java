@@ -39,8 +39,7 @@ import java.util.concurrent.ThreadPoolExecutor;
 public class HttpInitializer extends ChannelInitializer<SocketChannel> {
 
     private final IMessageHandler messageHandler;
-    private final SslContext sslContext;
-    private final int handshakeTimeoutMs;
+    private final HttpTransport httpTransport;
     private final int maxContentLength;
     private final HttpResponseStatus responseStatus;
     private final ThreadPoolExecutor executorGroup;
@@ -52,23 +51,22 @@ public class HttpInitializer extends ChannelInitializer<SocketChannel> {
             int maxContentLength,
             HttpResponseStatus responseStatus,
             InternalEndpointUrlConfig internalEndpointUrlConfig,
-            SslContext sslContext,
-            int handshakeTimeoutMs
+            HttpTransport httpTransport
     ) {
         this.messageHandler = messageHandler;
         this.executorGroup = executorGroup;
         this.maxContentLength = maxContentLength;
         this.responseStatus = responseStatus;
         this.internalEndpointUrlConfig = internalEndpointUrlConfig;
-        this.sslContext = sslContext;
-        this.handshakeTimeoutMs = handshakeTimeoutMs;
+        this.httpTransport = httpTransport;
     }
 
     protected void initChannel(SocketChannel socketChannel) throws Exception {
         ChannelPipeline pipeline = socketChannel.pipeline();
-        if (sslContext != null) {
+        if (httpTransport.tlsEnabled()) {
+            SslContext sslContext = httpTransport.sslContext();
             SslHandler handler = sslContext.newHandler(socketChannel.alloc());
-            handler.setHandshakeTimeoutMillis(handshakeTimeoutMs);
+            handler.setHandshakeTimeoutMillis(httpTransport.sslHandshakeTimeoutMs());
             pipeline.addLast(handler);
         }
         pipeline.addLast(new HttpServerCodec());

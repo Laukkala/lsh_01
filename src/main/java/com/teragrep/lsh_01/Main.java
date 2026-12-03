@@ -29,7 +29,6 @@ import com.teragrep.lsh_01.metrics.Report;
 import com.teragrep.lsh_01.metrics.Slf4jReport;
 import com.teragrep.lsh_01.conversion.*;
 import com.teragrep.lsh_01.pool.*;
-import io.netty.handler.ssl.SslContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -91,26 +90,12 @@ public class Main {
                 new ConversionFactory(propsMap, pool, securityConfig, basicAuthentication, lookupConfig).conversion(),
                 metricRegistry
         );
-        final SslContext sslContext;
-        if (tlsConfig.enabled) {
-            try {
-                sslContext = tlsConfig.sslContext();
-            }
-            catch (SSLException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        else {
-            sslContext = null; // TODO: refactor null out
-        }
-        final int sslHandshakeTimeoutMs = tlsConfig.sslHandshakeTimeout;
         try (
                 HttpServer server = new MetricHttpServer(
                         new NettyHttpServer(
                                 nettyConfig,
                                 conversion,
-                                sslContext,
-                                sslHandshakeTimeoutMs,
+                                tlsConfig.httpTransport(),
                                 200,
                                 internalEndpointUrlConfig
                         ),
@@ -118,6 +103,9 @@ public class Main {
                 )
         ) {
             server.run();
+        }
+        catch (SSLException sslException) {
+            throw new IllegalStateException("Failed to create TLS connection!", sslException);
         }
         catch (IOException e) {
             throw new IllegalArgumentException("Failed to close the server: " + e.getMessage());

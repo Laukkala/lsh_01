@@ -19,9 +19,11 @@
 */
 package com.teragrep.lsh_01.config;
 
+import com.teragrep.lsh_01.HttpTransport;
 import io.netty.handler.ssl.ClientAuth;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
+import com.teragrep.lsh_01.StubSslContext;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
@@ -56,6 +58,17 @@ public class TLSConfig {
         protocol = propertiesReader.getStringProperty("tls.protocol");
     }
 
+    public HttpTransport httpTransport() throws SSLException {
+        final HttpTransport rv;
+        if (!enabled) {
+            rv = new HttpTransport(new StubSslContext(), sslHandshakeTimeout);
+        }
+        else {
+            rv = new HttpTransport(sslContext(), sslHandshakeTimeout);
+        }
+        return rv;
+    }
+
     public SslContext sslContext() throws SSLException {
         if (!enabled) {
             throw new SSLException(
@@ -88,8 +101,8 @@ public class TLSConfig {
             return SslContextBuilder.forServer(kmf).trustManager(tmf).clientAuth(ClientAuth.REQUIRE).build();
         }
         catch (
-                final NoSuchAlgorithmException | KeyStoreException | CertificateException | UnrecoverableKeyException
-                      | KeyManagementException | IOException e
+            final NoSuchAlgorithmException | KeyStoreException | CertificateException | UnrecoverableKeyException
+                    | KeyManagementException | IOException e
         ) {
             throw new SSLException("Failed to initialize SSLContext!", e);
         }
