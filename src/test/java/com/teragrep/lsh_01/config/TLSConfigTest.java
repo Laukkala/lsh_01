@@ -39,7 +39,7 @@ class TLSConfigTest {
         final String expectedKeyStorePassword = "changeit";
         final String expectedProtocol = "TLSv1.3";
 
-        final TLSConfig config = Assertions.assertDoesNotThrow(() -> new TLSConfig());
+        final TLSConfig config = Assertions.assertDoesNotThrow(TLSConfig::new);
         Assertions.assertEquals(expectedEnabled, config.enabled);
         Assertions.assertEquals(expectedSslHandshakeTimeout, config.sslHandshakeTimeout);
         Assertions.assertEquals(expectedTrustStorePath, config.truststorePath);
@@ -55,7 +55,7 @@ class TLSConfigTest {
     @Test
     void testInvalidPropertyFile() {
         System.setProperty("properties.file", "src/test/resources/properties/invalidTLSTest.properties");
-        Assertions.assertThrows(Exception.class, () -> new TLSConfig());
+        Assertions.assertThrows(Exception.class, TLSConfig::new);
     }
 
     /**
@@ -65,7 +65,7 @@ class TLSConfigTest {
     void testSslContext() {
         System.setProperty("properties.file", "src/test/resources/properties/TLSTest.properties");
         TLSConfig tlsConfig = new TLSConfig();
-        SslContext context = Assertions.assertDoesNotThrow(() -> tlsConfig.sslContext());
+        SslContext context = Assertions.assertDoesNotThrow(tlsConfig::sslContext);
         Assertions.assertTrue(context.isServer());
     }
 }
