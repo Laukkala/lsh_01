@@ -20,18 +20,14 @@
 package com.teragrep.lsh_01;
 
 import com.teragrep.lsh_01.config.NettyConfig;
+import com.teragrep.lsh_01.util.ClientSSLContext;
 import com.teragrep.lsh_01.util.RelpServer;
 import com.teragrep.rlo_06.RFC5424Frame;
 import org.junit.jupiter.api.*;
 
-import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLParameters;
-import javax.net.ssl.TrustManagerFactory;
 import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -40,7 +36,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.*;
-import java.security.cert.CertificateException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -104,7 +99,16 @@ public class JsonSplittingTLSTest {
 
         NettyConfig nettyConfig = new NettyConfig();
 
-        SSLContext sslContext = Assertions.assertDoesNotThrow(() -> createSSLContext());
+        SSLContext sslContext = Assertions
+                .assertDoesNotThrow(
+                        () -> new ClientSSLContext(
+                                keystorePath,
+                                keystorePassword,
+                                truststorePath,
+                                truststorePassword,
+                                protocol
+                        ).createSSLContext()
+                );
         HttpClient httpClient = HttpClient
                 .newBuilder()
                 .sslParameters(new SSLParameters())
@@ -147,7 +151,16 @@ public class JsonSplittingTLSTest {
 
         NettyConfig nettyConfig = new NettyConfig();
 
-        SSLContext sslContext = Assertions.assertDoesNotThrow(() -> createSSLContext());
+        SSLContext sslContext = Assertions
+                .assertDoesNotThrow(
+                        () -> new ClientSSLContext(
+                                keystorePath,
+                                keystorePassword,
+                                truststorePath,
+                                truststorePassword,
+                                protocol
+                        ).createSSLContext()
+                );
         HttpClient httpClient = HttpClient
                 .newBuilder()
                 .sslParameters(new SSLParameters())
@@ -195,7 +208,16 @@ public class JsonSplittingTLSTest {
 
         NettyConfig nettyConfig = new NettyConfig();
 
-        SSLContext sslContext = Assertions.assertDoesNotThrow(() -> createSSLContext());
+        SSLContext sslContext = Assertions
+                .assertDoesNotThrow(
+                        () -> new ClientSSLContext(
+                                keystorePath,
+                                keystorePassword,
+                                truststorePath,
+                                truststorePassword,
+                                protocol
+                        ).createSSLContext()
+                );
         HttpClient httpClient = HttpClient
                 .newBuilder()
                 .sslParameters(new SSLParameters())
@@ -237,7 +259,16 @@ public class JsonSplittingTLSTest {
 
         NettyConfig nettyConfig = new NettyConfig();
 
-        SSLContext sslContext = Assertions.assertDoesNotThrow(() -> createSSLContext());
+        SSLContext sslContext = Assertions
+                .assertDoesNotThrow(
+                        () -> new ClientSSLContext(
+                                keystorePath,
+                                keystorePassword,
+                                truststorePath,
+                                truststorePassword,
+                                protocol
+                        ).createSSLContext()
+                );
         HttpClient httpClient = HttpClient
                 .newBuilder()
                 .sslParameters(new SSLParameters())
@@ -267,28 +298,4 @@ public class JsonSplittingTLSTest {
         Assertions.assertEquals(expected, frame.msg.toString());
     }
 
-    private SSLContext createSSLContext() throws NoSuchAlgorithmException, KeyStoreException, KeyManagementException,
-            UnrecoverableKeyException, CertificateException, IOException {
-        final SSLContext sslContext = SSLContext.getInstance(protocol);
-        final KeyStore ks = KeyStore.getInstance("JKS");
-        final KeyStore ts = KeyStore.getInstance("JKS");
-
-        final File ksFile = new File(keystorePath.toUri());
-        final File tsFile = new File(truststorePath.toUri());
-
-        try (final FileInputStream ksFileIS = new FileInputStream(ksFile)) {
-            try (final FileInputStream tsFileIS = new FileInputStream(tsFile)) {
-                ts.load(tsFileIS, truststorePassword.toCharArray());
-                final TrustManagerFactory tmf = TrustManagerFactory
-                        .getInstance(TrustManagerFactory.getDefaultAlgorithm());
-                tmf.init(ts);
-
-                ks.load(ksFileIS, keystorePassword.toCharArray());
-                final KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-                kmf.init(ks, keystorePassword.toCharArray());
-                sslContext.init(kmf.getKeyManagers(), tmf.getTrustManagers(), null);
-            }
-        }
-        return sslContext;
-    }
 }
