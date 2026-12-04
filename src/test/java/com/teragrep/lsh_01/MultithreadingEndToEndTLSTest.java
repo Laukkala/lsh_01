@@ -59,10 +59,10 @@ public class MultithreadingEndToEndTLSTest {
         // have to set config here before running Main
         System.setProperty("properties.file", "src/test/resources/properties/multithreadingTest.properties");
         System.setProperty("tls.enabled", "true");
-        System.setProperty("tls.serverTruststorePath", truststorePath.toString());
-        System.setProperty("tls.serverKeystorePath", keystorePath.toString());
-        System.setProperty("tls.serverKeystorePassword", keystorePassword);
-        System.setProperty("tls.serverTruststorePassword", truststorePassword);
+        System.setProperty("tls.truststorePath", truststorePath.toString());
+        System.setProperty("tls.keystorePath", keystorePath.toString());
+        System.setProperty("tls.keystorePassword", keystorePassword);
+        System.setProperty("tls.truststorePassword", truststorePassword);
         System.setProperty("tls.protocol", protocol);
 
         // Start listening to HTTP-requests
@@ -85,9 +85,9 @@ public class MultithreadingEndToEndTLSTest {
         System.clearProperty("properties.file");
         System.clearProperty("tls.enabled");
         System.clearProperty("tls.truststorePath");
-        System.clearProperty("tls.serverKeystorePath");
-        System.clearProperty("tls.serverKeystorePassword");
-        System.clearProperty("tls.serverTruststorePassword");
+        System.clearProperty("tls.keystorePath");
+        System.clearProperty("tls.keystorePassword");
+        System.clearProperty("tls.truststorePassword");
         System.clearProperty("tls.protocol");
         this.relpServer.tearDown();
         program.interrupt();

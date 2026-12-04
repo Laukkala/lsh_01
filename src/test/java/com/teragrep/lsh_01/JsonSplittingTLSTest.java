@@ -57,10 +57,10 @@ public class JsonSplittingTLSTest {
         System.setProperty("properties.file", "src/test/resources/properties/jsonSplittingTest.properties");
         System.setProperty("tls.enabled", "true");
         System.setProperty("tls.protocol", protocol);
-        System.setProperty("tls.serverTruststorePath", truststorePath.toString());
-        System.setProperty("tls.serverKeystorePath", keystorePath.toString());
-        System.setProperty("tls.serverKeystorePassword", keystorePassword);
-        System.setProperty("tls.serverTruststorePassword", truststorePassword);
+        System.setProperty("tls.truststorePath", truststorePath.toString());
+        System.setProperty("tls.keystorePath", keystorePath.toString());
+        System.setProperty("tls.keystorePassword", keystorePassword);
+        System.setProperty("tls.truststorePassword", truststorePassword);
 
         // Start listening to HTTP-requests
         program = new Thread(() -> Main.main(new String[] {}));
@@ -81,10 +81,10 @@ public class JsonSplittingTLSTest {
     void tearDown() {
         System.clearProperty("properties.file");
         System.clearProperty("tls.enabled");
-        System.clearProperty("tls.serverTruststorePath");
-        System.clearProperty("tls.serverKeystorePath");
-        System.clearProperty("tls.serverKeystorePassword");
-        System.clearProperty("tls.serverTruststorePassword");
+        System.clearProperty("tls.truststorePath");
+        System.clearProperty("tls.keystorePath");
+        System.clearProperty("tls.keystorePassword");
+        System.clearProperty("tls.truststorePassword");
         System.clearProperty("tls.protocol");
         this.relpServer.tearDown();
         program.interrupt();

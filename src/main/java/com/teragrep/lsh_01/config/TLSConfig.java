@@ -50,10 +50,10 @@ public class TLSConfig {
                 System.getProperty("properties.file", "etc/config.properties")
         );
         enabled = propertiesReader.getBooleanProperty("tls.enabled");
-        keystorePath = propertiesReader.getStringProperty("tls.serverKeystorePath");
-        truststorePath = propertiesReader.getStringProperty("tls.serverTruststorePath");
-        truststorePassword = propertiesReader.getStringProperty("tls.serverTruststorePassword");
-        keystorePassword = propertiesReader.getStringProperty("tls.serverKeystorePassword");
+        keystorePath = propertiesReader.getStringProperty("tls.keystorePath");
+        truststorePath = propertiesReader.getStringProperty("tls.truststorePath");
+        truststorePassword = propertiesReader.getStringProperty("tls.truststorePassword");
+        keystorePassword = propertiesReader.getStringProperty("tls.keystorePassword");
         sslHandshakeTimeout = propertiesReader.getIntProperty("tls.handshakeTimeout");
         protocol = propertiesReader.getStringProperty("tls.protocol");
     }

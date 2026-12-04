@@ -53,10 +53,10 @@ public class EndToEndTLSTest {
     @BeforeAll
     void setUp() throws InterruptedException {
         System.setProperty("tls.enabled", "true");
-        System.setProperty("tls.serverTruststorePath", truststorePath.toString());
-        System.setProperty("tls.serverKeystorePath", keystorePath.toString());
-        System.setProperty("tls.serverKeystorePassword", keystorePassword);
-        System.setProperty("tls.serverTruststorePassword", truststorePassword);
+        System.setProperty("tls.truststorePath", truststorePath.toString());
+        System.setProperty("tls.keystorePath", keystorePath.toString());
+        System.setProperty("tls.keystorePassword", keystorePassword);
+        System.setProperty("tls.truststorePassword", truststorePassword);
         System.setProperty("tls.protocol", protocol);
         System.setProperty("payload.splitType", "none");
         System.setProperty("security.authRequired", "false");
@@ -85,10 +85,10 @@ public class EndToEndTLSTest {
         System.clearProperty("security.authRequired");
         System.clearProperty("relp.port");
         System.clearProperty("tls.enabled");
-        System.clearProperty("tls.serverTruststorePath");
-        System.clearProperty("tls.serverKeystorePath");
-        System.clearProperty("tls.serverKeystorePassword");
-        System.clearProperty("tls.serverTruststorePassword");
+        System.clearProperty("tls.truststorePath");
+        System.clearProperty("tls.keystorePath");
+        System.clearProperty("tls.keystorePassword");
+        System.clearProperty("tls.truststorePassword");
         System.clearProperty("tls.protocol");
         relpServer.tearDown();
         program.interrupt();
