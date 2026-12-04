@@ -44,6 +44,7 @@ public class EndToEndTest {
     @BeforeAll
     void setUp() throws InterruptedException {
         System.setProperty("tls.enabled", "false");
+        System.setProperty("relp.tls.enabled", "false");
         System.setProperty("payload.splitType", "none");
         System.setProperty("security.authRequired", "false");
         System.setProperty("relp.port", "1601");
@@ -67,6 +68,8 @@ public class EndToEndTest {
 
     @AfterAll
     void tearDown() {
+        System.clearProperty("tls.enabled");
+        System.clearProperty("relp.tls.enabled");
         System.clearProperty("payload.splitType");
         System.clearProperty("security.authRequired");
         System.clearProperty("relp.port");

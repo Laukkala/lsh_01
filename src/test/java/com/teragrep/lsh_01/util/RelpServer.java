@@ -20,7 +20,10 @@
 package com.teragrep.lsh_01.util;
 
 import com.teragrep.lsh_01.config.RelpConfig;
+import com.teragrep.lsh_01.config.TLSConfig;
 import com.teragrep.rlp_03.channel.socket.PlainFactory;
+import com.teragrep.rlp_03.channel.socket.SocketFactory;
+import com.teragrep.rlp_03.channel.socket.TLSFactory;
 import com.teragrep.rlp_03.eventloop.EventLoop;
 import com.teragrep.rlp_03.eventloop.EventLoopFactory;
 import com.teragrep.rlp_03.frame.delegate.DefaultFrameDelegate;
@@ -28,17 +31,27 @@ import com.teragrep.rlp_03.frame.delegate.FrameContext;
 import com.teragrep.rlp_03.frame.delegate.FrameDelegate;
 import com.teragrep.rlp_03.server.ServerFactory;
 
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLEngine;
+import javax.net.ssl.TrustManagerFactory;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.security.*;
+import java.security.cert.CertificateException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 public class RelpServer {
 
+    private final TLSConfig tlsConfig;
     private EventLoop eventLoop;
     private Thread eventLoopThread;
     private final int listenPort;
@@ -50,6 +63,7 @@ public class RelpServer {
 
     public RelpServer() {
         RelpConfig relpConfig = new RelpConfig();
+        this.tlsConfig = new TLSConfig();
         this.listenPort = relpConfig.relpPort;
         this.payloads = new ArrayList<>();
         this.frameDelegates = new ArrayList<>();
@@ -107,18 +121,24 @@ public class RelpServer {
         /*
          * ServerFactory is used to create server instances
          */
-        ServerFactory serverFactory = new ServerFactory(
-                eventLoop,
-                executorService,
-                new PlainFactory(),
-                frameDelegateSupplier
-        );
-
         try {
+            final SocketFactory socketFactory = createSocketFactory();
+            ServerFactory serverFactory = new ServerFactory(
+                    eventLoop,
+                    executorService,
+                    socketFactory,
+                    frameDelegateSupplier
+            );
             serverFactory.create(listenPort);
         }
         catch (IOException ioException) {
             throw new UncheckedIOException(ioException);
+        }
+        catch (
+                UnrecoverableKeyException | CertificateException | NoSuchAlgorithmException | KeyStoreException
+                | KeyManagementException e
+        ) {
+            throw new RuntimeException("Failed to create TLS-enabled RELPServer!", e);
         }
     }
 
@@ -164,5 +184,43 @@ public class RelpServer {
         CountingFrameDelegate frameDelegate = new CountingFrameDelegate();
         frameDelegates.add(frameDelegate);
         return frameDelegate;
+    }
+
+    // creates a SocketFactory for communication with RELP server, where lsh_01 is acting as the client. Creates a TLSFactory if TLS between RELPServer and LSH_01 is enabled
+    private SocketFactory createSocketFactory() throws NoSuchAlgorithmException, KeyStoreException,
+            CertificateException, IOException, UnrecoverableKeyException, KeyManagementException {
+        if (!tlsConfig.relpEnabled) {
+            return new PlainFactory();
+        }
+        else {
+            final SSLContext sslContext = SSLContext.getInstance(tlsConfig.relpProtocol);
+            final KeyStore ks = KeyStore.getInstance("JKS");
+            final KeyStore ts = KeyStore.getInstance("JKS");
+
+            final File ksFile = new File(tlsConfig.relpKeystorePath);
+            final File tsFile = new File(tlsConfig.relpTruststorePath);
+
+            try (FileInputStream ksFileIS = new FileInputStream(ksFile)) {
+                try (FileInputStream tsFileIS = new FileInputStream(tsFile)) {
+                    ts.load(tsFileIS, tlsConfig.relpTruststorePassword.toCharArray());
+                    final TrustManagerFactory tmf = TrustManagerFactory
+                            .getInstance(TrustManagerFactory.getDefaultAlgorithm());
+                    tmf.init(ts);
+
+                    ks.load(ksFileIS, tlsConfig.relpKeystorePassword.toCharArray());
+                    final KeyManagerFactory kmf = KeyManagerFactory
+                            .getInstance(KeyManagerFactory.getDefaultAlgorithm());
+                    kmf.init(ks, tlsConfig.relpKeystorePassword.toCharArray());
+                    sslContext.init(kmf.getKeyManagers(), tmf.getTrustManagers(), null);
+                }
+            }
+
+            final Function<SSLContext, SSLEngine> sslEngineFunction = sslContext1 -> {
+                SSLEngine sslEngine = sslContext1.createSSLEngine();
+                sslEngine.setUseClientMode(false);
+                return sslEngine;
+            };
+            return new TLSFactory(sslContext, sslEngineFunction);
+        }
     }
 }

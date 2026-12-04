@@ -41,6 +41,8 @@ public class RebindTest {
     @BeforeAll
     void setUp() {
         System.setProperty("relp.port", "1601");
+        System.setProperty("tls.enabled", "false");
+        System.setProperty("relp.tls.enabled", "false");
 
         this.relpServer = new RelpServer();
         this.relpServer.setUpCounting();
@@ -62,6 +64,8 @@ public class RebindTest {
         System.clearProperty("relp.rebindEnabled");
         System.clearProperty("relp.rebindRequestAmount");
         System.clearProperty("relp.port");
+        System.clearProperty("tls.enabled");
+        System.clearProperty("relp.tls.enabled");
         this.relpServer.tearDown();
     }
 

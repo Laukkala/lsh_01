@@ -39,6 +39,13 @@ class TLSConfigTest {
         final String expectedKeyStorePassword = "changeit";
         final String expectedProtocol = "TLSv1.3";
 
+        final boolean expectedRelpEnabled = true;
+        final String expectedRelpTrustStorePath = "src/test/resources/tls/truststore.jks";
+        final String expectedRelpKeyStorePath = "src/test/resources/tls/keystore-client.jks";
+        final String expectedRelpTrustStorePassword = "changeit";
+        final String expectedRelpKeyStorePassword = "changeit";
+        final String expectedRelpProtocol = "TLSv1.3";
+
         final TLSConfig config = Assertions.assertDoesNotThrow(TLSConfig::new);
         Assertions.assertEquals(expectedEnabled, config.enabled);
         Assertions.assertEquals(expectedSslHandshakeTimeout, config.sslHandshakeTimeout);
@@ -47,6 +54,13 @@ class TLSConfigTest {
         Assertions.assertEquals(expectedKeyStorePath, config.keystorePath);
         Assertions.assertEquals(expectedKeyStorePassword, config.keystorePassword);
         Assertions.assertEquals(expectedProtocol, config.protocol);
+
+        Assertions.assertEquals(expectedRelpEnabled, config.relpEnabled);
+        Assertions.assertEquals(expectedRelpTrustStorePath, config.relpTruststorePath);
+        Assertions.assertEquals(expectedRelpTrustStorePassword, config.relpTruststorePassword);
+        Assertions.assertEquals(expectedRelpKeyStorePath, config.relpKeystorePath);
+        Assertions.assertEquals(expectedRelpKeyStorePassword, config.relpKeystorePassword);
+        Assertions.assertEquals(expectedRelpProtocol, config.relpProtocol);
     }
 
     /**
@@ -65,7 +79,7 @@ class TLSConfigTest {
     void testSslContext() {
         System.setProperty("properties.file", "src/test/resources/properties/TLSTest.properties");
         TLSConfig tlsConfig = new TLSConfig();
-        SslContext context = Assertions.assertDoesNotThrow(tlsConfig::sslContext);
+        SslContext context = Assertions.assertDoesNotThrow(tlsConfig::serverSslContext);
         Assertions.assertTrue(context.isServer());
     }
 }

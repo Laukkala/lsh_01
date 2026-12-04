@@ -21,32 +21,55 @@ package com.teragrep.lsh_01.pool;
 
 import com.codahale.metrics.MetricRegistry;
 import com.teragrep.lsh_01.config.RelpConfig;
+import com.teragrep.lsh_01.config.TLSConfig;
 import com.teragrep.rlp_01.RelpConnection;
 
+import javax.net.ssl.*;
 import java.util.function.Supplier;
 
 public class RelpConnectionFactory implements Supplier<IManagedRelpConnection> {
 
     private final RelpConfig relpConfig;
+    private final TLSConfig tlsConfig;
     private final MetricRegistry metricRegistry;
 
-    public RelpConnectionFactory(RelpConfig relpConfig) { // for testing, new metric registry can be used
-        this(relpConfig, new MetricRegistry());
+    public RelpConnectionFactory(RelpConfig relpConfig) {
+        this(relpConfig, new TLSConfig(), new MetricRegistry());
     }
 
-    public RelpConnectionFactory(RelpConfig relpConfig, MetricRegistry metricRegistry) {
+    public RelpConnectionFactory(RelpConfig relpConfig, MetricRegistry metricRegistry) { // for testing, new metric registry can be used
+        this(relpConfig, new TLSConfig(), metricRegistry);
+    }
+
+    public RelpConnectionFactory(RelpConfig relpConfig, TLSConfig tlsConfig, MetricRegistry metricRegistry) {
         this.relpConfig = relpConfig;
+        this.tlsConfig = tlsConfig;
         this.metricRegistry = metricRegistry;
     }
 
     @Override
     public IManagedRelpConnection get() {
-        IRelpConnection relpConnection = new MetricRelpConnection(
-                new RelpConnectionWithConfig(new RelpConnection(), relpConfig),
+        final RelpConnection connection;
+        if (tlsConfig.enabled) {
+            SSLContext sslContext;
+            try {
+                sslContext = tlsConfig.clientSslContext();
+            }
+            catch (SSLException e) {
+                // unrecoverable exception
+                throw new RuntimeException("Failed to create an SSL connection to RELP server!", e);
+            }
+            connection = new RelpConnection(sslContext::createSSLEngine);
+        }
+        else {
+            connection = new RelpConnection();
+        }
+        IRelpConnection meteredRelpConnection = new MetricRelpConnection(
+                new RelpConnectionWithConfig(connection, relpConfig),
                 metricRegistry
         );
 
-        IManagedRelpConnection managedRelpConnection = new ManagedRelpConnection(relpConnection, metricRegistry);
+        IManagedRelpConnection managedRelpConnection = new ManagedRelpConnection(meteredRelpConnection, metricRegistry);
 
         if (relpConfig.rebindEnabled) {
             managedRelpConnection = new RebindableRelpConnection(managedRelpConnection, relpConfig.rebindRequestAmount);

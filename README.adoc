@@ -29,11 +29,17 @@ Property,Default Value,Notes
 `relp.reconnectInterval`,`10000`,How long to wait before reconnecting in milliseconds
 `relp.rebindRequestAmount`,`1000000`, How many requests from a RELP connection until rebinding it
 `relp.rebindEnabled`,`false`, Sets whether rebinding RELP connections is enabled
-`tls.enabled`,`true`,`Whether to use TLS for incoming HTTP requests to LSH_01`
+`relp.tls.enabled`,`true`,`Wheter to use TLS for outgoing RELP connections to a RELP server.`
+`relp.tls.truststorePath`,`/etc/truststore-client.jks`,`Path to truststore for use with TLS for outgoing connections.`
+`relp.tls.truststorePassword`,`changeit`,`TLS truststore password for outgoing connections.`
+`relp.tls.keystorePath`,`/etc/keystore-client.jks`,`Path to keystore for use with TLS for outgoing connections.`
+`relp.tls.keystorePassword`,`changeit`,`TLS keystore password for outgoing conections.`
+`relp.tls.protocol`,`TLSv1.3`,`TLS protocol to use for outgoing connections.`
+`tls.enabled`,`true`,`Whether to use TLS for incoming HTTP requests to LSH_01.`
 `tls.truststorePath`,`/etc/truststore.jks`,`Path to truststore for use with TLS for incoming connections.`
-`tls.keystorePassword`,`changeit`,`TLS truststore password for incoming connections`
+`tls.keystorePassword`,`changeit`,`TLS truststore password for incoming connections.`
 `tls.keystorePath`,`/etc/keystore-server.jks`,`Path to keystore for use with TLS for incoming connections.`
-`tls.keystorePassword`,`changeit`,`TLS keystore password for incoming connections`
+`tls.keystorePassword`,`changeit`,`TLS keystore password for incoming connections.`
 `tls.handshakeTimeout`,`1000`,`Timeout in milliseconds before which TLS handshake should be finished for incoming connections.`
 `tls.protocol`,`TLSv1.3`,`TLS protocol to use for incoming connections.`
 `healthcheck.enabled`,`true`,Sets if an internal healthcheck endpoint is enabled.

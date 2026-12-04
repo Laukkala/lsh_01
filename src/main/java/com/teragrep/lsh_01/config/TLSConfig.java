@@ -42,8 +42,16 @@ public class TLSConfig {
     public final String keystorePassword;
     public final String truststorePath;
     public final String truststorePassword;
-    public final int sslHandshakeTimeout;
     public final String protocol;
+
+    public final boolean relpEnabled;
+    public final String relpKeystorePath;
+    public final String relpKeystorePassword;
+    public final String relpTruststorePath;
+    public final String relpTruststorePassword;
+    public final String relpProtocol;
+
+    public final int sslHandshakeTimeout;
 
     public TLSConfig() {
         final PropertiesReaderUtilityClass propertiesReader = new PropertiesReaderUtilityClass(
@@ -54,8 +62,15 @@ public class TLSConfig {
         truststorePath = propertiesReader.getStringProperty("tls.truststorePath");
         truststorePassword = propertiesReader.getStringProperty("tls.truststorePassword");
         keystorePassword = propertiesReader.getStringProperty("tls.keystorePassword");
-        sslHandshakeTimeout = propertiesReader.getIntProperty("tls.handshakeTimeout");
         protocol = propertiesReader.getStringProperty("tls.protocol");
+        relpEnabled = propertiesReader.getBooleanProperty("relp.tls.enabled");
+        relpKeystorePath = propertiesReader.getStringProperty("relp.tls.keystorePath");
+        relpTruststorePath = propertiesReader.getStringProperty("relp.tls.truststorePath");
+        relpTruststorePassword = propertiesReader.getStringProperty("relp.tls.truststorePassword");
+        relpKeystorePassword = propertiesReader.getStringProperty("relp.tls.keystorePassword");
+        relpProtocol = propertiesReader.getStringProperty("relp.tls.protocol");
+
+        sslHandshakeTimeout = propertiesReader.getIntProperty("tls.handshakeTimeout");
     }
 
     public HttpTransport httpTransport() throws SSLException {
@@ -64,12 +79,12 @@ public class TLSConfig {
             rv = new HttpTransport(new StubSslContext(), sslHandshakeTimeout);
         }
         else {
-            rv = new HttpTransport(sslContext(), sslHandshakeTimeout);
+            rv = new HttpTransport(serverSslContext(), sslHandshakeTimeout);
         }
         return rv;
     }
 
-    public SslContext sslContext() throws SSLException {
+    public SslContext serverSslContext() throws SSLException {
         if (!enabled) {
             throw new SSLException(
                     "Cannot create an SslContext, TLS disabled via configuration value \"tls.enabled\"!"
@@ -105,6 +120,38 @@ public class TLSConfig {
                     | KeyManagementException | IOException e
         ) {
             throw new SSLException("Failed to initialize SSLContext!", e);
+        }
+    }
+
+    public SSLContext clientSslContext() throws SSLException {
+        try {
+            SSLContext sslContext = SSLContext.getInstance(relpProtocol);
+            KeyStore ks = KeyStore.getInstance("JKS");
+            KeyStore ts = KeyStore.getInstance("JKS");
+
+            File ksFile = new File(relpKeystorePath);
+            File tsFile = new File(relpTruststorePath);
+
+            try (FileInputStream ksFileIS = new FileInputStream(ksFile)) {
+                try (FileInputStream tsFileIS = new FileInputStream(tsFile)) {
+                    ts.load(tsFileIS, relpTruststorePassword.toCharArray());
+                    TrustManagerFactory tmf = TrustManagerFactory
+                            .getInstance(TrustManagerFactory.getDefaultAlgorithm());
+                    tmf.init(ts);
+
+                    ks.load(ksFileIS, relpKeystorePassword.toCharArray());
+                    KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+                    kmf.init(ks, relpKeystorePassword.toCharArray());
+                    sslContext.init(kmf.getKeyManagers(), tmf.getTrustManagers(), null);
+                }
+            }
+            return sslContext;
+        }
+        catch (
+                NoSuchAlgorithmException | KeyStoreException | IOException | CertificateException
+                | UnrecoverableKeyException | KeyManagementException e
+        ) {
+            throw new SSLException("Failed to initialize client SSLContext!", e);
         }
     }
 }

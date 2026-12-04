@@ -49,6 +49,11 @@ public class EndToEndTLSTest {
     private final Path truststorePath = Paths.get("src/test/resources/tls/truststore.jks");
     private final String keystorePassword = "changeit";
     private final String truststorePassword = "changeit";
+    private final String relpProtocol = "TLSv1.3";
+    private final Path relpKeystorePath = Paths.get("src/test/resources/tls/keystore-client.jks");
+    private final Path relpTruststorePath = Paths.get("src/test/resources/tls/truststore.jks");
+    private final String relpKeystorePassword = "changeit";
+    private final String relpTruststorePassword = "changeit";
 
     @BeforeAll
     void setUp() throws InterruptedException {
@@ -58,6 +63,12 @@ public class EndToEndTLSTest {
         System.setProperty("tls.keystorePassword", keystorePassword);
         System.setProperty("tls.truststorePassword", truststorePassword);
         System.setProperty("tls.protocol", protocol);
+        System.setProperty("relp.tls.enabled", "true");
+        System.setProperty("relp.tls.truststorePath", relpTruststorePath.toString());
+        System.setProperty("relp.tls.keystorePath", relpKeystorePath.toString());
+        System.setProperty("relp.tls.keystorePassword", relpKeystorePassword);
+        System.setProperty("relp.tls.truststorePassword", relpTruststorePassword);
+        System.setProperty("relp.tls.protocol", relpProtocol);
         System.setProperty("payload.splitType", "none");
         System.setProperty("security.authRequired", "false");
         System.setProperty("relp.port", "1601");
@@ -90,6 +101,12 @@ public class EndToEndTLSTest {
         System.clearProperty("tls.keystorePassword");
         System.clearProperty("tls.truststorePassword");
         System.clearProperty("tls.protocol");
+        System.clearProperty("relp.tls.enabled");
+        System.clearProperty("relp.tls.truststorePath");
+        System.clearProperty("relp.tls.keystorePath");
+        System.clearProperty("relp.tls.keystorePassword");
+        System.clearProperty("relp.tls.truststorePassword");
+        System.clearProperty("relp.tls.protocol");
         relpServer.tearDown();
         program.interrupt();
         Assertions.assertDoesNotThrow(() -> program.join());
@@ -104,11 +121,11 @@ public class EndToEndTLSTest {
         // TLS setup
         Assertions.assertDoesNotThrow(() -> {
             final SSLContext sslContext = new ClientSSLContext(
-                    keystorePath,
-                    keystorePassword,
-                    truststorePath,
-                    truststorePassword,
-                    protocol
+                    relpKeystorePath,
+                    relpKeystorePassword,
+                    relpTruststorePath,
+                    relpTruststorePassword,
+                    relpProtocol
             ).createSSLContext();
             final HttpClient httpClient = HttpClient
                     .newBuilder()
