@@ -23,7 +23,6 @@ import com.teragrep.lsh_01.HttpTransport;
 import io.netty.handler.ssl.ClientAuth;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslContextBuilder;
-import com.teragrep.lsh_01.StubSslContext;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
@@ -76,7 +75,7 @@ public class TLSConfig {
     public HttpTransport httpTransport() throws SSLException {
         final HttpTransport rv;
         if (!enabled) {
-            rv = new HttpTransport(new StubSslContext(), sslHandshakeTimeout);
+            rv = new HttpTransport();
         }
         else {
             rv = new HttpTransport(serverSslContext(), sslHandshakeTimeout);

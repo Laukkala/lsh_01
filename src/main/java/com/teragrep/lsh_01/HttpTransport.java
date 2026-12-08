@@ -35,12 +35,9 @@ public class HttpTransport {
 
     /**
      * Creates an HttpTransport with TLS disabled
-     * 
-     * @param context               Stub SslContext
-     * @param sslHandshakeTimeoutMs SSL handshake timeout. Value is ignored as TLS is disabled
      */
-    public HttpTransport(StubSslContext context, int sslHandshakeTimeoutMs) {
-        this(false, sslHandshakeTimeoutMs, context);
+    public HttpTransport() {
+        this(false, 0, new StubSslContext());
     }
 
     /**

@@ -31,7 +31,7 @@ class HttpTransportTest {
     @Test
     void testTLSDisabled() {
         // Create a HttpTransport object with a stub context
-        final HttpTransport httpTransport = new HttpTransport(new StubSslContext(), 1000);
+        final HttpTransport httpTransport = new HttpTransport();
         // TLS should be considered to be disabled in this state. Trying to gain access to SSLContext should result in an SSLException.
         Assertions.assertFalse(httpTransport.tlsEnabled());
         Assertions.assertThrows(SSLException.class, httpTransport::sslContext);
