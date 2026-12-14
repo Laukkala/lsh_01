@@ -20,7 +20,7 @@
 package com.teragrep.lsh_01.util;
 
 import com.teragrep.lsh_01.config.RelpConfig;
-import com.teragrep.lsh_01.config.TLSConfig;
+import com.teragrep.lsh_01.config.RelpTLSConfig;
 import com.teragrep.rlp_03.channel.socket.PlainFactory;
 import com.teragrep.rlp_03.channel.socket.SocketFactory;
 import com.teragrep.rlp_03.channel.socket.TLSFactory;
@@ -51,7 +51,7 @@ import java.util.function.Supplier;
 
 public class RelpServer {
 
-    private final TLSConfig tlsConfig;
+    private final RelpTLSConfig tlsConfig;
     private EventLoop eventLoop;
     private Thread eventLoopThread;
     private final int listenPort;
@@ -63,7 +63,7 @@ public class RelpServer {
 
     public RelpServer() {
         RelpConfig relpConfig = new RelpConfig();
-        this.tlsConfig = new TLSConfig();
+        this.tlsConfig = new RelpTLSConfig();
         this.listenPort = relpConfig.relpPort;
         this.payloads = new ArrayList<>();
         this.frameDelegates = new ArrayList<>();
@@ -189,7 +189,7 @@ public class RelpServer {
     // creates a SocketFactory for communication with RELP server, where lsh_01 is acting as the client. Creates a TLSFactory if TLS between RELPServer and LSH_01 is enabled
     private SocketFactory createSocketFactory() throws NoSuchAlgorithmException, KeyStoreException,
             CertificateException, IOException, UnrecoverableKeyException, KeyManagementException {
-        if (!tlsConfig.relpEnabled) {
+        if (!tlsConfig.enabled) {
             return new PlainFactory();
         }
         else {

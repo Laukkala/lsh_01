@@ -23,7 +23,7 @@ import io.netty.handler.ssl.SslContext;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-class TLSConfigTest {
+class HttpTLSConfigTest {
 
     /**
      * Should create proper object from file with valid values
@@ -39,14 +39,7 @@ class TLSConfigTest {
         final String expectedKeyStorePassword = "changeit";
         final String expectedProtocol = "TLSv1.3";
 
-        final boolean expectedRelpEnabled = true;
-        final String expectedRelpTrustStorePath = "src/test/resources/tls/truststore.jks";
-        final String expectedRelpKeyStorePath = "src/test/resources/tls/keystore-client.jks";
-        final String expectedRelpTrustStorePassword = "changeit";
-        final String expectedRelpKeyStorePassword = "changeit";
-        final String expectedRelpProtocol = "TLSv1.3";
-
-        final TLSConfig config = Assertions.assertDoesNotThrow(TLSConfig::new);
+        final HttpTLSConfig config = Assertions.assertDoesNotThrow(HttpTLSConfig::new);
         Assertions.assertEquals(expectedEnabled, config.enabled);
         Assertions.assertEquals(expectedSslHandshakeTimeout, config.sslHandshakeTimeout);
         Assertions.assertEquals(expectedTrustStorePath, config.truststorePath);
@@ -54,13 +47,6 @@ class TLSConfigTest {
         Assertions.assertEquals(expectedKeyStorePath, config.keystorePath);
         Assertions.assertEquals(expectedKeyStorePassword, config.keystorePassword);
         Assertions.assertEquals(expectedProtocol, config.protocol);
-
-        Assertions.assertEquals(expectedRelpEnabled, config.relpEnabled);
-        Assertions.assertEquals(expectedRelpTrustStorePath, config.relpTruststorePath);
-        Assertions.assertEquals(expectedRelpTrustStorePassword, config.relpTruststorePassword);
-        Assertions.assertEquals(expectedRelpKeyStorePath, config.relpKeystorePath);
-        Assertions.assertEquals(expectedRelpKeyStorePassword, config.relpKeystorePassword);
-        Assertions.assertEquals(expectedRelpProtocol, config.relpProtocol);
     }
 
     /**
@@ -69,7 +55,7 @@ class TLSConfigTest {
     @Test
     void testInvalidPropertyFile() {
         System.setProperty("properties.file", "src/test/resources/properties/invalidTLSTest.properties");
-        Assertions.assertThrows(Exception.class, TLSConfig::new);
+        Assertions.assertThrows(Exception.class, HttpTLSConfig::new);
     }
 
     /**
@@ -78,8 +64,8 @@ class TLSConfigTest {
     @Test
     void testSslContext() {
         System.setProperty("properties.file", "src/test/resources/properties/TLSTest.properties");
-        TLSConfig tlsConfig = new TLSConfig();
-        SslContext context = Assertions.assertDoesNotThrow(tlsConfig::serverSslContext);
+        final HttpTLSConfig tlsConfig = new HttpTLSConfig();
+        final SslContext context = Assertions.assertDoesNotThrow(tlsConfig::sslContext);
         Assertions.assertTrue(context.isServer());
     }
 }

@@ -21,7 +21,7 @@ package com.teragrep.lsh_01.pool;
 
 import com.codahale.metrics.MetricRegistry;
 import com.teragrep.lsh_01.config.RelpConfig;
-import com.teragrep.lsh_01.config.TLSConfig;
+import com.teragrep.lsh_01.config.RelpTLSConfig;
 import com.teragrep.rlp_01.RelpConnection;
 
 import javax.net.ssl.*;
@@ -30,18 +30,18 @@ import java.util.function.Supplier;
 public class RelpConnectionFactory implements Supplier<IManagedRelpConnection> {
 
     private final RelpConfig relpConfig;
-    private final TLSConfig tlsConfig;
+    private final RelpTLSConfig tlsConfig;
     private final MetricRegistry metricRegistry;
 
     public RelpConnectionFactory(RelpConfig relpConfig) {
-        this(relpConfig, new TLSConfig(), new MetricRegistry());
+        this(relpConfig, new RelpTLSConfig(), new MetricRegistry());
     }
 
     public RelpConnectionFactory(RelpConfig relpConfig, MetricRegistry metricRegistry) { // for testing, new metric registry can be used
-        this(relpConfig, new TLSConfig(), metricRegistry);
+        this(relpConfig, new RelpTLSConfig(), metricRegistry);
     }
 
-    public RelpConnectionFactory(RelpConfig relpConfig, TLSConfig tlsConfig, MetricRegistry metricRegistry) {
+    public RelpConnectionFactory(RelpConfig relpConfig, RelpTLSConfig tlsConfig, MetricRegistry metricRegistry) {
         this.relpConfig = relpConfig;
         this.tlsConfig = tlsConfig;
         this.metricRegistry = metricRegistry;
@@ -53,7 +53,7 @@ public class RelpConnectionFactory implements Supplier<IManagedRelpConnection> {
         if (tlsConfig.enabled) {
             SSLContext sslContext;
             try {
-                sslContext = tlsConfig.clientSslContext();
+                sslContext = tlsConfig.sslContext();
             }
             catch (SSLException e) {
                 // unrecoverable exception

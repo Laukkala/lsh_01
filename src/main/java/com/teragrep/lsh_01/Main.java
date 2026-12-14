@@ -57,7 +57,8 @@ public class Main {
         InternalEndpointUrlConfig internalEndpointUrlConfig = new InternalEndpointUrlConfig();
         LookupConfig lookupConfig = new LookupConfig();
         MetricsConfig metricsConfig = new MetricsConfig();
-        TLSConfig tlsConfig = new TLSConfig();
+        HttpTLSConfig httpTLSConfig = new HttpTLSConfig();
+        RelpTLSConfig relpTLSConfig = new RelpTLSConfig();
         try {
             nettyConfig.validate();
             relpConfig.validate();
@@ -83,7 +84,11 @@ public class Main {
                 metricRegistry
         );
 
-        RelpConnectionFactory relpConnectionFactory = new RelpConnectionFactory(relpConfig, metricRegistry);
+        RelpConnectionFactory relpConnectionFactory = new RelpConnectionFactory(
+                relpConfig,
+                relpTLSConfig,
+                metricRegistry
+        );
         Pool<IManagedRelpConnection> pool = new Pool<>(relpConnectionFactory, new ManagedRelpConnectionStub());
 
         IMessageHandler conversion = new MetricRelpConversion(
@@ -95,7 +100,7 @@ public class Main {
                         new NettyHttpServer(
                                 nettyConfig,
                                 conversion,
-                                tlsConfig.httpTransport(),
+                                httpTLSConfig.httpTransport(),
                                 200,
                                 internalEndpointUrlConfig
                         ),
