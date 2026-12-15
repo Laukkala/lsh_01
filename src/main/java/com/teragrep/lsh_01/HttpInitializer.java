@@ -71,7 +71,6 @@ public class HttpInitializer extends ChannelInitializer<SocketChannel> {
     protected void initChannel(SocketChannel socketChannel) throws Exception {
         ChannelPipeline pipeline = socketChannel.pipeline();
         if (!sslProvider.isStub()) {
-
             SSLContext sslContext = sslProvider.get();
             SslContext nettyServerSslContext = new JdkSslContext(sslContext, false, ClientAuth.REQUIRE);
             SslHandler handler = nettyServerSslContext.newHandler(socketChannel.alloc());

@@ -21,8 +21,9 @@ package com.teragrep.lsh_01.pool;
 
 import com.codahale.metrics.MetricRegistry;
 import com.teragrep.lsh_01.config.RelpConfig;
-import com.teragrep.lsh_01.config.RelpTLSConfig;
 import com.teragrep.rlp_01.RelpConnection;
+import com.teragrep.ssl_01.SSLContextProvider;
+import com.teragrep.ssl_01.SSLContextProviderStub;
 
 import javax.net.ssl.*;
 import java.util.function.Supplier;
@@ -30,35 +31,28 @@ import java.util.function.Supplier;
 public class RelpConnectionFactory implements Supplier<IManagedRelpConnection> {
 
     private final RelpConfig relpConfig;
-    private final RelpTLSConfig tlsConfig;
+    private final SSLContextProvider sslProvider;
     private final MetricRegistry metricRegistry;
 
     public RelpConnectionFactory(RelpConfig relpConfig) {
-        this(relpConfig, new RelpTLSConfig(), new MetricRegistry());
+        this(relpConfig, new SSLContextProviderStub(), new MetricRegistry());
     }
 
     public RelpConnectionFactory(RelpConfig relpConfig, MetricRegistry metricRegistry) { // for testing, new metric registry can be used
-        this(relpConfig, new RelpTLSConfig(), metricRegistry);
+        this(relpConfig, new SSLContextProviderStub(), metricRegistry);
     }
 
-    public RelpConnectionFactory(RelpConfig relpConfig, RelpTLSConfig tlsConfig, MetricRegistry metricRegistry) {
+    public RelpConnectionFactory(RelpConfig relpConfig, SSLContextProvider sslProvider, MetricRegistry metricRegistry) {
         this.relpConfig = relpConfig;
-        this.tlsConfig = tlsConfig;
+        this.sslProvider = sslProvider;
         this.metricRegistry = metricRegistry;
     }
 
     @Override
     public IManagedRelpConnection get() {
         final RelpConnection connection;
-        if (tlsConfig.enabled) {
-            SSLContext sslContext;
-            try {
-                sslContext = tlsConfig.sslContext();
-            }
-            catch (SSLException e) {
-                // unrecoverable exception
-                throw new RuntimeException("Failed to create an SSL connection to RELP server!", e);
-            }
+        if (!sslProvider.isStub()) {
+            SSLContext sslContext = sslProvider.get();
             connection = new RelpConnection(sslContext::createSSLEngine);
         }
         else {

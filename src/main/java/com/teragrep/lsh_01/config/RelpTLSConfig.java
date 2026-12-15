@@ -19,15 +19,11 @@
 */
 package com.teragrep.lsh_01.config;
 
-import javax.net.ssl.KeyManagerFactory;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLException;
-import javax.net.ssl.TrustManagerFactory;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
+import com.teragrep.ssl_01.FilePathSSLContextProvider;
+import com.teragrep.ssl_01.SSLContextProvider;
+import com.teragrep.ssl_01.SSLContextProviderStub;
+
 import java.security.*;
-import java.security.cert.CertificateException;
 
 public class RelpTLSConfig {
 
@@ -54,36 +50,18 @@ public class RelpTLSConfig {
         sslHandshakeTimeout = propertiesReader.getIntProperty("tls.handshakeTimeout");
     }
 
-    public SSLContext sslContext() throws SSLException {
-        try {
-            final SSLContext sslContext = SSLContext.getInstance(relpProtocol);
-            final KeyStore ks = KeyStore.getInstance("JKS");
-            final KeyStore ts = KeyStore.getInstance("JKS");
-
-            final File ksFile = new File(relpKeystorePath);
-            final File tsFile = new File(relpTruststorePath);
-
-            try (final FileInputStream ksFileIS = new FileInputStream(ksFile)) {
-                try (final FileInputStream tsFileIS = new FileInputStream(tsFile)) {
-                    ts.load(tsFileIS, relpTruststorePassword.toCharArray());
-                    final TrustManagerFactory tmf = TrustManagerFactory
-                            .getInstance(TrustManagerFactory.getDefaultAlgorithm());
-                    tmf.init(ts);
-
-                    ks.load(ksFileIS, relpKeystorePassword.toCharArray());
-                    final KeyManagerFactory kmf = KeyManagerFactory
-                            .getInstance(KeyManagerFactory.getDefaultAlgorithm());
-                    kmf.init(ks, relpKeystorePassword.toCharArray());
-                    sslContext.init(kmf.getKeyManagers(), tmf.getTrustManagers(), null);
-                }
-            }
-            return sslContext;
+    public final SSLContextProvider sslContextProvider() {
+        if (!enabled) {
+            return new SSLContextProviderStub();
         }
-        catch (
-            final NoSuchAlgorithmException | KeyStoreException | IOException | CertificateException
-                    | UnrecoverableKeyException | KeyManagementException e
-        ) {
-            throw new SSLException("Failed to initialize client SSLContext!", e);
+        else {
+            return new FilePathSSLContextProvider(
+                    relpKeystorePath,
+                    relpTruststorePath,
+                    relpKeystorePassword,
+                    relpTruststorePassword,
+                    relpProtocol
+            );
         }
     }
 }

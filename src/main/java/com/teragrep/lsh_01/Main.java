@@ -86,7 +86,7 @@ public class Main {
 
         RelpConnectionFactory relpConnectionFactory = new RelpConnectionFactory(
                 relpConfig,
-                relpTLSConfig,
+                relpTLSConfig.sslContextProvider(),
                 metricRegistry
         );
         Pool<IManagedRelpConnection> pool = new Pool<>(relpConnectionFactory, new ManagedRelpConnectionStub());

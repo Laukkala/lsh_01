@@ -22,8 +22,6 @@ package com.teragrep.lsh_01.config;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import javax.net.ssl.SSLContext;
-
 class RelpTLSConfigTest {
 
     /**
@@ -57,16 +55,5 @@ class RelpTLSConfigTest {
     void testInvalidPropertyFile() {
         System.setProperty("properties.file", "src/test/resources/properties/invalidTLSTest.properties");
         Assertions.assertThrows(Exception.class, RelpTLSConfig::new);
-    }
-
-    /**
-     * Should successfully create an SslContext and an SSLEngine for a Client
-     */
-    @Test
-    void testSslContext() {
-        System.setProperty("properties.file", "src/test/resources/properties/TLSTest.properties");
-        final RelpTLSConfig tlsConfig = new RelpTLSConfig();
-        final SSLContext context = Assertions.assertDoesNotThrow(tlsConfig::sslContext);
-        Assertions.assertDoesNotThrow(() -> context.createSSLEngine());
     }
 }
