@@ -19,20 +19,10 @@
 */
 package com.teragrep.lsh_01.config;
 
-import com.teragrep.lsh_01.HttpTransport;
-import io.netty.handler.ssl.ClientAuth;
-import io.netty.handler.ssl.SslContext;
-import io.netty.handler.ssl.SslContextBuilder;
-
-import javax.net.ssl.KeyManagerFactory;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLException;
-import javax.net.ssl.TrustManagerFactory;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
+import com.teragrep.ssl_01.FilePathSSLContextProvider;
+import com.teragrep.ssl_01.SSLContextProvider;
+import com.teragrep.ssl_01.SSLContextProviderStub;
 import java.security.*;
-import java.security.cert.CertificateException;
 
 public class HttpTLSConfig {
 
@@ -59,53 +49,18 @@ public class HttpTLSConfig {
         sslHandshakeTimeout = propertiesReader.getIntProperty("tls.handshakeTimeout");
     }
 
-    public HttpTransport httpTransport() throws SSLException {
-        final HttpTransport rv;
+    public final SSLContextProvider sslContextProvider() {
         if (!enabled) {
-            rv = new HttpTransport();
+            return new SSLContextProviderStub();
         }
         else {
-            rv = new HttpTransport(sslContext(), sslHandshakeTimeout);
-        }
-        return rv;
-    }
-
-    public SslContext sslContext() throws SSLException {
-        if (!enabled) {
-            throw new SSLException(
-                    "Cannot create an SslContext, TLS disabled via configuration value \"tls.enabled\"!"
+            return new FilePathSSLContextProvider(
+                    keystorePath,
+                    truststorePath,
+                    keystorePassword,
+                    truststorePassword,
+                    protocol
             );
-        }
-        try {
-            final SSLContext sslContext = SSLContext.getInstance(protocol);
-            final KeyStore ks = KeyStore.getInstance("JKS");
-            final KeyStore ts = KeyStore.getInstance("JKS");
-
-            final File ksFile = new File(keystorePath);
-            final File tsFile = new File(truststorePath);
-
-            final KeyManagerFactory kmf;
-            final TrustManagerFactory tmf;
-
-            try (final FileInputStream ksFileIS = new FileInputStream(ksFile)) {
-                try (final FileInputStream tsFileIS = new FileInputStream(tsFile)) {
-                    ts.load(tsFileIS, truststorePassword.toCharArray());
-                    tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-                    tmf.init(ts);
-
-                    ks.load(ksFileIS, keystorePassword.toCharArray());
-                    kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-                    kmf.init(ks, keystorePassword.toCharArray());
-                    sslContext.init(kmf.getKeyManagers(), tmf.getTrustManagers(), null);
-                }
-            }
-            return SslContextBuilder.forServer(kmf).trustManager(tmf).clientAuth(ClientAuth.REQUIRE).build();
-        }
-        catch (
-            final NoSuchAlgorithmException | KeyStoreException | CertificateException | UnrecoverableKeyException
-                    | KeyManagementException | IOException e
-        ) {
-            throw new SSLException("Failed to initialize SSLContext!", e);
         }
     }
 }

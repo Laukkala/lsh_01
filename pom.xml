@@ -122,6 +122,12 @@
       <artifactId>simpleclient_hotspot</artifactId>
       <version>${prometheus-simpleclient.version}</version>
     </dependency>
+    <!-- TLS -->
+    <dependency>
+      <groupId>com.teragrep</groupId>
+      <artifactId>ssl_01</artifactId>
+      <version>1.0.1</version>
+    </dependency>
     <!-- for exporting prometheus -->
     <dependency>
       <groupId>org.eclipse.jetty</groupId>

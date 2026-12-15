@@ -19,7 +19,6 @@
 */
 package com.teragrep.lsh_01.config;
 
-import io.netty.handler.ssl.SslContext;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -56,16 +55,5 @@ class HttpTLSConfigTest {
     void testInvalidPropertyFile() {
         System.setProperty("properties.file", "src/test/resources/properties/invalidTLSTest.properties");
         Assertions.assertThrows(Exception.class, HttpTLSConfig::new);
-    }
-
-    /**
-     * Should successfully create an SslContext for a Server
-     */
-    @Test
-    void testSslContext() {
-        System.setProperty("properties.file", "src/test/resources/properties/TLSTest.properties");
-        final HttpTLSConfig tlsConfig = new HttpTLSConfig();
-        final SslContext context = Assertions.assertDoesNotThrow(tlsConfig::sslContext);
-        Assertions.assertTrue(context.isServer());
     }
 }

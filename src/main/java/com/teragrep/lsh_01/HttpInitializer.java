@@ -22,15 +22,19 @@ package com.teragrep.lsh_01;
 import com.teragrep.lsh_01.config.InternalEndpointUrlConfig;
 import com.teragrep.lsh_01.conversion.IMessageHandler;
 import com.teragrep.lsh_01.util.LoggingHttpObjectAggregator;
+import com.teragrep.ssl_01.SSLContextProvider;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.http.HttpContentDecompressor;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http.HttpServerCodec;
+import io.netty.handler.ssl.ClientAuth;
+import io.netty.handler.ssl.JdkSslContext;
 import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslHandler;
 
+import javax.net.ssl.SSLContext;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
@@ -39,11 +43,12 @@ import java.util.concurrent.ThreadPoolExecutor;
 public class HttpInitializer extends ChannelInitializer<SocketChannel> {
 
     private final IMessageHandler messageHandler;
-    private final HttpTransport httpTransport;
+    private final SSLContextProvider sslProvider;
     private final int maxContentLength;
     private final HttpResponseStatus responseStatus;
     private final ThreadPoolExecutor executorGroup;
     private final InternalEndpointUrlConfig internalEndpointUrlConfig;
+    private final long sslHandshakeTimeoutMs;
 
     public HttpInitializer(
             IMessageHandler messageHandler,
@@ -51,22 +56,26 @@ public class HttpInitializer extends ChannelInitializer<SocketChannel> {
             int maxContentLength,
             HttpResponseStatus responseStatus,
             InternalEndpointUrlConfig internalEndpointUrlConfig,
-            HttpTransport httpTransport
+            SSLContextProvider sslProvider,
+            long sslHandshakeTimeoutMs
     ) {
         this.messageHandler = messageHandler;
         this.executorGroup = executorGroup;
         this.maxContentLength = maxContentLength;
         this.responseStatus = responseStatus;
         this.internalEndpointUrlConfig = internalEndpointUrlConfig;
-        this.httpTransport = httpTransport;
+        this.sslProvider = sslProvider;
+        this.sslHandshakeTimeoutMs = sslHandshakeTimeoutMs;
     }
 
     protected void initChannel(SocketChannel socketChannel) throws Exception {
         ChannelPipeline pipeline = socketChannel.pipeline();
-        if (httpTransport.tlsEnabled()) {
-            SslContext sslContext = httpTransport.sslContext();
-            SslHandler handler = sslContext.newHandler(socketChannel.alloc());
-            handler.setHandshakeTimeoutMillis(httpTransport.sslHandshakeTimeoutMs());
+        if (!sslProvider.isStub()) {
+
+            SSLContext sslContext = sslProvider.get();
+            SslContext nettyServerSslContext = new JdkSslContext(sslContext, false, ClientAuth.REQUIRE);
+            SslHandler handler = nettyServerSslContext.newHandler(socketChannel.alloc());
+            handler.setHandshakeTimeoutMillis(sslHandshakeTimeoutMs);
             pipeline.addLast(handler);
         }
         pipeline.addLast(new HttpServerCodec());

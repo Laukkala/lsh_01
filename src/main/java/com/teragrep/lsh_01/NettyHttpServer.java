@@ -22,6 +22,7 @@ package com.teragrep.lsh_01;
 import com.teragrep.lsh_01.config.InternalEndpointUrlConfig;
 import com.teragrep.lsh_01.config.NettyConfig;
 import com.teragrep.lsh_01.conversion.IMessageHandler;
+import com.teragrep.ssl_01.SSLContextProvider;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelOption;
@@ -55,9 +56,10 @@ public class NettyHttpServer implements HttpServer {
     public NettyHttpServer(
             NettyConfig nettyConfig,
             IMessageHandler messageHandler,
-            HttpTransport httpTransport,
+            SSLContextProvider sslContextProvider,
             int responseCode,
-            InternalEndpointUrlConfig internalEndpointUrlConfig
+            InternalEndpointUrlConfig internalEndpointUrlConfig,
+            long sslHandshakeTimeoutMs
     ) {
         this.host = nettyConfig.listenAddress;
         this.port = nettyConfig.listenPort;
@@ -81,8 +83,8 @@ public class NettyHttpServer implements HttpServer {
                 nettyConfig.maxContentLength,
                 responseStatus,
                 internalEndpointUrlConfig,
-                httpTransport
-
+                sslContextProvider,
+                sslHandshakeTimeoutMs
         );
 
         serverBootstrap = new ServerBootstrap()

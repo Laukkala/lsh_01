@@ -100,9 +100,10 @@ public class Main {
                         new NettyHttpServer(
                                 nettyConfig,
                                 conversion,
-                                httpTLSConfig.httpTransport(),
+                                httpTLSConfig.sslContextProvider(),
                                 200,
-                                internalEndpointUrlConfig
+                                internalEndpointUrlConfig,
+                                httpTLSConfig.sslHandshakeTimeout
                         ),
                         report
                 )
