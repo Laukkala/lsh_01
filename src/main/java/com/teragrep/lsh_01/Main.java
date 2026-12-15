@@ -32,7 +32,6 @@ import com.teragrep.lsh_01.pool.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.net.ssl.SSLException;
 import java.io.IOException;
 import java.util.Map;
 
@@ -109,9 +108,6 @@ public class Main {
                 )
         ) {
             server.run();
-        }
-        catch (SSLException sslException) {
-            throw new IllegalStateException("Failed to create TLS connection!", sslException);
         }
         catch (IOException e) {
             throw new IllegalArgumentException("Failed to close the server: " + e.getMessage());
